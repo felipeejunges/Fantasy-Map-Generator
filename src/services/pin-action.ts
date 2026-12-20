@@ -1,7 +1,7 @@
 // Pin a burg, province, state, or zone from the map or an overview row.
 
+import { type NamedPinKind, publishPin } from "@/services/io/parent-pin";
 import { parentOrigin } from "@/services/io/parent-save";
-import { publishPin, type NamedPinKind } from "@/services/io/parent-pin";
 import { canPinFromMap } from "@/services/map-mode";
 import { applyPinFocus } from "@/services/pin-focus";
 

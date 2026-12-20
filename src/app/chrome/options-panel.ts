@@ -462,6 +462,16 @@ addStyle(
   body.view-only #options :is(#styleTab, #optionsTab, #toolsTab) {
     display: none !important;
   }
+
+  body.inspect #options :is(#styleTab, #optionsTab) {
+    display: none !important;
+  }
+
+  body.inspect #toolsContent :is(#regenerateFeature, #addFeature, #editHeightmapButton),
+  body.inspect #toolsContent .separator:has(+ #regenerateFeature),
+  body.inspect #toolsContent .separator:has(+ #addFeature) {
+    display: none !important;
+  }
 `
 );
 

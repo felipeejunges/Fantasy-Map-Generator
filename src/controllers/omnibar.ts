@@ -96,7 +96,7 @@ class OmnibarController {
   }
 
   private collect(): Result[] {
-    const commands: CommandResult[] = (options.map.viewOnly ? [] : App.mapCommands).map(command => ({
+    const commands: CommandResult[] = (options.map.viewOnly || options.map.inspect ? [] : App.mapCommands).map(command => ({
       kind: "command",
       id: command.id,
       name: command.name,

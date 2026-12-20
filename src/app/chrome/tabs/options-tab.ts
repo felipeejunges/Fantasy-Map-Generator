@@ -620,19 +620,25 @@ export function syncOptionInputs(): void {
 
 function syncViewOnly(): void {
   const viewOnly = !!options.map.viewOnly;
+  const inspect = !!options.map.inspect;
   document.body.classList.toggle("view-only", viewOnly);
+  document.body.classList.toggle("inspect", inspect);
   if (viewOnly) findEl("layersTab")?.click();
+  if (inspect) {
+    void import("@/services/inspect-ui").then(({ watchInspectDialogs }) => watchInspectDialogs());
+  }
 
   const saveButton = findEl<HTMLButtonElement>("saveButton");
   if (!saveButton) return;
-  saveButton.disabled = viewOnly;
-  saveButton.dataset.tip = viewOnly
-    ? parentOrigin()
-      ? t("The map is in view-only mode and cannot be backed up")
-      : t("The map is in view-only mode and cannot be saved")
-    : parentOrigin()
-      ? t("Download or back up the map file")
-      : t("Save fully-functional map file");
+  saveButton.disabled = viewOnly || inspect;
+  saveButton.dataset.tip =
+    viewOnly || inspect
+      ? parentOrigin()
+        ? t("The map is in view-only mode and cannot be backed up")
+        : t("The map is in view-only mode and cannot be saved")
+      : parentOrigin()
+        ? t("Download or back up the map file")
+        : t("Save fully-functional map file");
 }
 
 function syncManors(): void {

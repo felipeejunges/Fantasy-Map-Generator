@@ -28,6 +28,7 @@ import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
 import { publishCatalog } from "@/services/io/parent-pin";
 import { parentOrigin } from "@/services/io/parent-save";
+import { applyUrlMode } from "@/services/map-mode";
 import { StylePresetsService } from "@/services/style-presets";
 import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
@@ -288,7 +289,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     const settings = data[1] ? safeParseJSON(data[1]) : null;
     if (!settings) throw new Error("Map settings are missing or malformed");
     Options.applyLoaded(settings);
-    if (new URL(window.location.href).searchParams.get("view") === "1") options.map.viewOnly = true;
+    applyUrlMode();
     App.syncOptionInputs();
 
     log.group(options.map.seed ? `Loaded Map ${options.map.seed}` : "Loaded Map");

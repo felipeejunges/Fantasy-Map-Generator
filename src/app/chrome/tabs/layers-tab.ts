@@ -100,7 +100,7 @@ ensureEl("mapLayers").addEventListener("click", event => {
   const id = (event.target as HTMLElement).closest("button")?.dataset.layerId;
   if (!id || !Layers.has(id)) return;
 
-  if (isCtrlClick(event) && !options.map.viewOnly) return void Controllers.StyleEditor.open(id);
+  if (isCtrlClick(event) && !options.map.viewOnly && !options.map.inspect) return void Controllers.StyleEditor.open(id);
   Layers.toggle(id);
 });
 

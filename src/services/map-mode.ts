@@ -16,3 +16,16 @@ export function blocksEdit(): boolean {
 export function canPinFromMap(): boolean {
   return !blocksEdit();
 }
+
+/** `view=1` stays browse-only. `inspect=1` is the new read-only details mode. */
+export function applyUrlMode(params = new URL(window.location.href).searchParams): void {
+  if (params.get("view") === "1") {
+    options.map.viewOnly = true;
+    options.map.inspect = false;
+    return;
+  }
+  if (params.get("inspect") === "1") {
+    options.map.inspect = true;
+    options.map.viewOnly = false;
+  }
+}

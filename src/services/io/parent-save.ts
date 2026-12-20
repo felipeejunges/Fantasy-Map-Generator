@@ -25,7 +25,7 @@ export function parentOrigin(href = window.location.href): string | undefined {
 
 /** Post `map` to the parent. A view-only map, a missing parent, or a blocked post does nothing. */
 export function publishEditableMap(map: string): void {
-  if (options.map.viewOnly) return;
+  if (options.map.viewOnly || options.map.inspect) return;
   const origin = parentOrigin();
   if (!origin || !window.parent) return;
 

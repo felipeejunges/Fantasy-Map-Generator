@@ -229,6 +229,9 @@ ensureEl("toolsContent").addEventListener("click", event => {
   if (options.app.mode) return toast(t("Exit customization mode first"), "error");
   if (!(event instanceof MouseEvent) || !(event.target instanceof HTMLElement)) return;
   if (event.target.tagName !== "BUTTON") return;
-  const command = MAP_COMMANDS.find(command => command.id === (event.target as HTMLElement).id);
+  const id = (event.target as HTMLElement).id;
+  if (options.map.inspect && (id.startsWith("regenerate") || id.startsWith("add") || id === "editHeightmapButton" || id.startsWith("open")))
+    return;
+  const command = MAP_COMMANDS.find(command => command.id === id);
   if (command) void command.run(event);
 });

@@ -35,6 +35,7 @@ function handleKeyup(event: KeyboardEvent): void {
 
   event.stopPropagation();
   if (options.map.viewOnly && !isBrowsingKey(event)) return;
+  if (options.map.inspect && !isInspectKey(event)) return;
 
   const { code, key, ctrlKey, metaKey, shiftKey, altKey } = event;
   const ctrl = ctrlKey || metaKey || key === "Control";
@@ -124,6 +125,39 @@ const BROWSING_CODES = [
   "ArrowUp",
   "ArrowDown"
 ];
+
+/** Inspect keeps browsing keys and the overview/detail openers. Edit keys stay off. */
+function isInspectKey(event: KeyboardEvent): boolean {
+  if (isBrowsingKey(event)) return true;
+  const { code, shiftKey, altKey, ctrlKey, metaKey } = event;
+  if (ctrlKey || metaKey) return false;
+  if (!(shiftKey || altKey)) return false;
+  return [
+    "KeyB",
+    "KeyS",
+    "KeyP",
+    "KeyD",
+    "KeyL",
+    "KeyC",
+    "KeyN",
+    "KeyZ",
+    "KeyR",
+    "KeyY",
+    "KeyQ",
+    "KeyO",
+    "KeyA",
+    "KeyT",
+    "KeyU",
+    "KeyF",
+    "KeyV",
+    "KeyM",
+    "KeyK",
+    "KeyE",
+    "KeyG",
+    "KeyJ",
+    "KeyX"
+  ].includes(code);
+}
 
 /** The keys a view-only map answers: menu, search, info, new map, load, 3D options, pan, zoom and layers */
 function isBrowsingKey({ code, key, ctrlKey, metaKey, altKey, shiftKey }: KeyboardEvent): boolean {

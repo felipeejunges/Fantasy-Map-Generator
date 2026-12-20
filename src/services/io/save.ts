@@ -50,7 +50,7 @@ async function save(write: Writer): Promise<void> {
         : t("Map cannot be saved in EDIT mode, please complete the edit and retry"),
       "error"
     );
-  if (options.map.viewOnly)
+  if (options.map.viewOnly || options.map.inspect)
     return toast(
       parentOrigin()
         ? t("The map is in view-only mode and cannot be backed up")
@@ -101,7 +101,8 @@ function prepareMapData(viewOnly = false): string {
     mapHistory.at(-1)?.created ?? Date.now() // the map id: when the map on screen was created
   ].join("|");
 
-  const settings = JSON.stringify(viewOnly ? { ...options.map, viewOnly } : options.map); // the requests and preferences stay out
+  const { inspect: _inspect, ...mapSettings } = options.map;
+  const settings = JSON.stringify(viewOnly ? { ...mapSettings, viewOnly } : mapSettings); // inspect stays out of the file
   const measurers = JSON.stringify(pack.measurers ?? []);
   const journeys = JSON.stringify(pack.journeys ?? []);
   const events = JSON.stringify(pack.events ?? []);

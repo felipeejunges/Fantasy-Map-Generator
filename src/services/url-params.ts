@@ -7,6 +7,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
+import { applyUrlMode } from "@/services/map-mode";
 import { applyPinFocus, pinFromUrl } from "@/services/pin-focus";
 import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
@@ -68,6 +69,7 @@ export async function checkLoadParameters(): Promise<void> {
 /** The start-up path: style, world, layers, then wherever the URL says to look */
 export async function generateMapOnLoad(config?: GenerationConfig): Promise<void> {
   await StylePresetsService.applyOnLoad(); // the previously selected default or custom style
+  applyUrlMode();
   const generated = await App.generate(config);
   App.applyLayersPreset();
   applyGraphSize();

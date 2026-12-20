@@ -10,6 +10,7 @@ import { convertTemperature, getHeight, getTemperatureLikeness } from "@/model/u
 import { removeEmblem } from "@/renderers/draw-emblems";
 import { Layers } from "@/renderers/layers";
 import { Csv } from "@/services/io/csv";
+import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { closeEntityDialogs } from "@/ui/dialog/dialog-helpers";
@@ -35,7 +36,6 @@ import {
   renderProsperityPercent
 } from "@/ui/economy-view";
 import { Tooltip } from "@/ui/hover-tooltip";
-import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";

@@ -156,6 +156,7 @@ export function showMapTooltip(point: Point, event: Event, cellId: number, gridC
 /** Add what a click on the element does; on a view-only map clicks open nothing, and an empty tip shows the layer's */
 function withHint(text?: string, hint = t("Click to edit")): string | undefined {
   if (options.map.viewOnly) return text || undefined;
+  if (options.map.inspect) return text ? sentences(text, t("Click to inspect")) : t("Click to inspect");
   return text ? sentences(text, hint) : hint;
 }
 

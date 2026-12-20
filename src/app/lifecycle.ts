@@ -173,6 +173,7 @@ export function updateWorld(): void {
 
 /** Ask before throwing away a map the user has been working on for a while */
 export function regeneratePrompt(config?: GenerationConfig): void {
+  if (options.map.inspect || options.map.viewOnly) return;
   if (options.app.mode) {
     toast(t("New map cannot be generated when edit mode is active, please exit the mode and retry"), "error");
     return;

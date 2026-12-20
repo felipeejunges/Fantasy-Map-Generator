@@ -54,7 +54,7 @@ function open(id: number | string): void {
   updateGroupsList();
 
   Dialog.open("burgEditor", {
-    title: t("Edit Burg"),
+    title: options.map.inspect ? t("Burg") : t("Edit Burg"),
     onClose: closeBurgEditor,
     onRefresh: showClimate, // the temperature follows the current date
     position: { my: "left top", at: "left+10 top+10", of: "svg" }
