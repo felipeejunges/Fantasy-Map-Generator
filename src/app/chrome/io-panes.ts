@@ -3,8 +3,9 @@ import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
-import { listenForParentApply } from "@/services/io/parent-pin";
+import { listenForParentApply, onParentApply } from "@/services/io/parent-pin";
 import { listenForParentSaveRequest, parentOrigin } from "@/services/io/parent-save";
+import { applyRequest } from "@/services/pin-focus";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
 import { toast } from "@/ui/toasts";
@@ -521,6 +522,7 @@ function initialize(): void {
     }
     return Services.Save.prepareMapData();
   });
+  onParentApply(applyRequest);
   listenForParentApply();
   for (const id of ["exportMapData", "saveMapData", "loadMapData"]) {
     ensureEl(id).addEventListener("click", event => {

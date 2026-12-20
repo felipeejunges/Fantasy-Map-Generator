@@ -7,6 +7,7 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
 import { getRequestedMapSize } from "@/services/map-size";
+import { applyPinFocus, pinFromUrl } from "@/services/pin-focus";
 import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
@@ -97,21 +98,11 @@ export function focusOn(): void {
   }
 
   const scaleParam = params.get("scale");
-  const cellParam = params.get("cell");
-  const burgParam = params.get("burg");
-  if (!scaleParam && !cellParam && !burgParam) return;
-
   const zoom = +(scaleParam ?? 0) || 8;
-
-  if (cellParam) {
-    const [x, y] = pack.cells.p[+cellParam];
-    zoomTo(x, y, zoom, 1600);
-    return;
-  }
-
-  if (burgParam) {
-    const burg = Number.isNaN(+burgParam) ? pack.burgs.find(b => b.name === burgParam) : pack.burgs[+burgParam];
-    if (burg) zoomTo(burg.x, burg.y, zoom, 1600);
+  const requested = pinFromUrl(params);
+  if (!scaleParam && !requested) return;
+  if (requested) {
+    applyPinFocus(requested.pin, requested.crop, zoom);
     return;
   }
 

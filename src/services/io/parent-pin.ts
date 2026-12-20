@@ -1,7 +1,7 @@
 // Live pin lists and pin/crop messages between the embedded fork and the Lore page.
 
-import { parentOrigin } from "./parent-save";
 import { canPinFromMap, isInspect, isViewOnly } from "@/services/map-mode";
+import { parentOrigin } from "./parent-save";
 
 export const PARENT_CATALOG_TYPE = "lore-n-roll:azgaar-catalog";
 export const PARENT_PIN_TYPE = "lore-n-roll:azgaar-pin";
