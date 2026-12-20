@@ -6,11 +6,10 @@ import { log } from "@/utils/logger";
  * Our .map file format is considered the public API.
  *
  * This Lore fork keeps the Azgaar base and adds a fourth number:
- *   1.162.0     Azgaar base, no fork revision yet
- *   1.162.0.1   first Lore change or deploy on that base
- *   1.162.0.2   next Lore change or deploy
- * Increment only the fourth number on a master change or a deploy.
- * After merging a new Azgaar base, reset to that base (for example 1.163.0) and start the fourth number again on the next fork change.
+ *   1.163.0.1   Azgaar 1.163.0 plus our fork changes
+ *   1.163.0.2   next Lore change or deploy on that base
+ * We always have fork changes, so a new Azgaar base such as 1.163.0 is 1.163.0.1 for us.
+ * Increment only the fourth number on a later master change or a deploy.
  * Map load still compares the first three numbers, so a fork revision does not rewrite old maps.
  *
  * Update the first three numbers only when taking a new Azgaar release:
@@ -34,7 +33,8 @@ import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.162.0.1";
+export const VERSION = "1.163.0.1";
+export const PREVIOUS_VERSION = localStorage.getItem("version");
 
 export function parseMapVersion(version: string): string {
   let [major, minor, patch] = version.split(".");
@@ -54,7 +54,7 @@ export function parseMapVersion(version: string): string {
   return `${majorN}.${minorN}.${patchN}`;
 }
 
-/** Three-part Azgaar base. Fork revisions such as 1.162.0.1 share the 1.162.0 map format. */
+/** Three-part Azgaar base. Fork revisions such as 1.163.0.1 share the 1.163.0 map format. */
 export function mapFormatVersion(version: string): string {
   return parseMapVersion(version);
 }
@@ -69,7 +69,7 @@ export function isValidVersion(versionString: string | null | undefined): boolea
   return parts.length === 4 && fork !== "" && !Number.isNaN(Number(fork));
 }
 
-export type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
+type VersionComparison = { isEqual: boolean; isNewer: boolean; isOlder: boolean };
 
 export function compareVersions(
   version1: string | null | undefined,
@@ -139,13 +139,15 @@ function announceVersion(): void {
   const loadingScreenVersion = findEl("versionText");
   if (loadingScreenVersion) loadingScreenVersion.textContent = `v${VERSION}`;
 
-  const storedVersion = localStorage.getItem("version");
-  if (!storedVersion || compareVersions(storedVersion, VERSION, { major: true, minor: true, patch: false }).isOlder) {
+  if (
+    !PREVIOUS_VERSION ||
+    compareVersions(PREVIOUS_VERSION, VERSION, { major: true, minor: true, patch: false }).isOlder
+  ) {
     setTimeout(() => {
-      localStorage.setItem("version", VERSION); // stored once shown, so the window opens once
-      Services.ReleaseNotes.open(storedVersion ? { afterUpdate: true } : { welcome: true });
+      localStorage.setItem("version", VERSION);
+      Services.ReleaseNotes.open(PREVIOUS_VERSION ? { afterUpdate: true } : { welcome: true });
     }, 6000);
-  } else if (compareVersions(storedVersion, VERSION).isOlder) {
+  } else if (compareVersions(PREVIOUS_VERSION, VERSION).isOlder) {
     localStorage.setItem("version", VERSION);
     toast(t("Updated to v{{version}}. Reload the page if you get errors", { version: VERSION }), "success");
   }
