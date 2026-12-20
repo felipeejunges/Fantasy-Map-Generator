@@ -372,7 +372,8 @@ export const mapSchema = z.strictObject({
   nameBases,
   coastline: coastlineSettings,
   relief: z.strictObject({ rules: z.array(reliefRule) }),
-  viewOnly: z.boolean().optional()
+  viewOnly: z.boolean().optional(),
+  inspect: z.boolean().optional()
 });
 
 export const optionsSchema = z.strictObject({

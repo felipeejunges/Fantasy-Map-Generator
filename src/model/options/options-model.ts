@@ -168,7 +168,7 @@ class OptionsModel {
   persist(): void {
     clearTimeout(this.saveTimer);
     this.saveTimer = 0;
-    const { customIcons, nameBases, viewOnly, ...map } = options.map; // view-only belongs to the loaded file, not this browser
+    const { customIcons, nameBases, viewOnly, inspect, ...map } = options.map; // view-only and inspect belong to the open session
     const { mode, ...app } = options.app; // an edit mode ends with the session
     for (const section of Object.keys(DB_SECTIONS) as DbSection[]) this.persistInDB(section);
     try {

@@ -75,6 +75,8 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   if (generated) registerMap();
   fitMapToScreen();
   focusOn();
+  const { publishCatalog } = await import("@/services/io/parent-pin");
+  publishCatalog();
   toggleAssistant();
   if (generated) showReports();
 }

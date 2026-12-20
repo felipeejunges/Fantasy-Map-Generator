@@ -26,6 +26,7 @@ import { Services } from "@/services";
 import { declareFont, fonts } from "@/services/fonts";
 import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
+import { publishCatalog } from "@/services/io/parent-pin";
 import { parentOrigin } from "@/services/io/parent-save";
 import { StylePresetsService } from "@/services/style-presets";
 import { focusOn, generateMapOnLoad } from "@/services/url-params";
@@ -402,6 +403,7 @@ async function parseLoadedData(data: string[], mapVersion: string | null): Promi
     fitMapToScreen();
     resetZoom(0); // an opened map is shown fitted, whatever window size it was made on
     focusOn();
+    publishCatalog();
     invokeActiveZooming();
 
     log.warn(`TOTAL: ${rn((performance.now() - uploadTimeStart) / 1000, 2)}s`);
