@@ -96,18 +96,20 @@ class OmnibarController {
   }
 
   private collect(): Result[] {
-    const commands: CommandResult[] = (options.map.viewOnly || options.map.inspect ? [] : App.mapCommands).map(command => ({
-      kind: "command",
-      id: command.id,
-      name: command.name,
-      context: "Command",
-      fields: {
-        name: normalize(command.name),
-        // a dialog command is named by the dialog's title; “open burgs” still finds it
-        alias: normalize(command.link ? `open ${command.name} ${command.aliases}` : command.aliases)
-      },
-      command
-    }));
+    const commands: CommandResult[] = (options.map.viewOnly || options.map.inspect ? [] : App.mapCommands).map(
+      command => ({
+        kind: "command",
+        id: command.id,
+        name: command.name,
+        context: "Command",
+        fields: {
+          name: normalize(command.name),
+          // a dialog command is named by the dialog's title; “open burgs” still finds it
+          alias: normalize(command.link ? `open ${command.name} ${command.aliases}` : command.aliases)
+        },
+        command
+      })
+    );
     if (typeof pack === "undefined" || !pack.cells?.i?.length) return commands;
 
     const entities = new Map<string, Result>();

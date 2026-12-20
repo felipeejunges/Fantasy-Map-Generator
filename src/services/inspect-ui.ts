@@ -34,11 +34,13 @@ export function applyInspectReadOnly(root: ParentNode = document): void {
     el.style.display = "none";
   });
 
-  root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea").forEach(el => {
-    if (el.matches(KEEP_INPUT)) return;
-    if (el instanceof HTMLInputElement && (el.type === "search" || el.classList.contains("search"))) return;
-    el.disabled = true;
-  });
+  root
+    .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")
+    .forEach(el => {
+      if (el.matches(KEEP_INPUT)) return;
+      if (el instanceof HTMLInputElement && (el.type === "search" || el.classList.contains("search"))) return;
+      el.disabled = true;
+    });
 
   root.querySelectorAll<HTMLElement>("[contenteditable='true']").forEach(el => {
     el.contentEditable = "false";
