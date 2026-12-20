@@ -35,12 +35,14 @@ import {
   renderProsperityPercent
 } from "@/ui/economy-view";
 import { Tooltip } from "@/ui/hover-tooltip";
+import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 type Filters = { stateId?: number | null; cultureId?: number | null };
 type FilterState = { search: string; stateId: number; cultureId: number };
@@ -463,6 +465,7 @@ function renderBurgsPage(view: TableView<Burg>): void {
         data-treasury=${treasury}
       >
         <span data-tip="${t("Click to zoom")}" class="icon-dot-circled pointer" data-col="locate"></span>
+        ${canOfferPin() ? `<span data-tip="${t("Pin this place")}" class="icon-pin pointer" data-col="pin" data-lore-pin="burg" data-name="${escapeHtml(b.name ?? "")}"></span>` : ""}
         <input data-tip="${t("Name")}" class="burgName" value="${b.name}" data-col="name" disabled />
         <input data-tip="${t("Burg province")}" value="${province}" data-col="province" disabled />
         <input data-tip="${t("Burg state")}" value="${state}" data-col="state" disabled />
@@ -534,6 +537,12 @@ function renderBurgsPage(view: TableView<Burg>): void {
   body.querySelectorAll("div.states").forEach(el => void el.addEventListener("mouseenter", ev => burgHighlightOn(ev)));
   body.querySelectorAll("div.states").forEach(el => void el.addEventListener("mouseleave", () => burgHighlightOff()));
   body.querySelectorAll("div > span.icon-dot-circled").forEach(el => void el.addEventListener("click", zoomIntoBurg));
+  body.querySelectorAll<HTMLElement>("[data-lore-pin]").forEach(el => {
+    el.addEventListener("click", event => {
+      event.stopPropagation();
+      pinNamedPlace("burg", el.dataset.name ?? "");
+    });
+  });
   body.querySelectorAll("div > span.locks").forEach(el => void el.addEventListener("click", toggleBurgLockStatus));
   body.querySelectorAll("div > span.icon-pencil").forEach(el => void el.addEventListener("click", openBurgEditor));
   body.querySelectorAll<HTMLElement>(".burgEconomy").forEach(el => {

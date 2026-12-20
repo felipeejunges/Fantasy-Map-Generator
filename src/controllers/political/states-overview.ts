@@ -18,6 +18,7 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
+import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
 import type { LegendItem } from "@/types/legend";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -409,6 +410,7 @@ function renderDialog(): void {
     else if ($element.closest(".stateEconomy")) Controllers.EconomyOverview.open("state", stateId);
     else if ($element.closest(".stateStability")) Controllers.StabilityOverview.open(stateId);
     else if (classList.contains("icon-book")) void Controllers.NotesEditor.open({ type: "state", id: stateId });
+    else if ($element.dataset.lorePin) pinNamedPlace("state", $element.dataset.name ?? "");
     else if (classList.contains("icon-pin")) toggleFog(stateId, classList);
     else if (classList.contains("icon-target"))
       highlightElement(select(Layers.get("states").find()).select(`#state${stateId}`).node() as Element, 4);
@@ -652,6 +654,7 @@ function renderStatesPage(view: TableView<State>): void {
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
+      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="state" data-name="${escapeHtml(s.name ?? "")}"></span>` : ""}
       <span data-col="focus" data-tip="${t("Toggle state focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>
       <span data-col="lock" data-tip="${t("Lock")}" class="icon-lock${s.lock ? "" : "-open"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>

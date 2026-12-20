@@ -3,8 +3,8 @@
 import { select } from "d3";
 import { Layers } from "@/renderers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
-import { zoomTo } from "@/ui/map/zoom";
 import type { ApplyRequest, MapPin, NamedPinKind } from "@/services/io/parent-pin";
+import { zoomTo } from "@/ui/map/zoom";
 
 const DEFAULT_ZOOM = 8;
 
@@ -48,7 +48,10 @@ function areaPath(kind: "province" | "state" | "zone", id: number): string | und
   return select(Layers.get("zones").find()).select(`#zone${id}`).attr("d") || undefined;
 }
 
-function containingArea(burgName: string, crop: string): { kind: "province" | "state" | "zone"; id: number } | undefined {
+function containingArea(
+  burgName: string,
+  crop: string
+): { kind: "province" | "state" | "zone"; id: number } | undefined {
   const burg = burgByName(burgName);
   if (!burg) return;
   if (crop === "province" && burg.province) return { kind: "province", id: burg.province };

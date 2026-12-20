@@ -3,6 +3,7 @@ import { Pack } from "@/model/graph/pack-generator";
 import { type EntityRef, MapEntities } from "@/model/map-entities";
 import { Layers } from "@/renderers/layers";
 import * as Connection from "@/services/assistant/provider/connection";
+import { canOfferPin, pinKindOf, pinNamedPlace } from "@/services/pin-action";
 import { resolveTarget } from "@/ui/map/map-targets";
 import { openEntity, revealEntity } from "@/ui/map/reveal";
 import { openEditor } from "@/ui/map/viewbox-events";
@@ -90,6 +91,11 @@ class ContextMenuController {
     if (Connection.isConnected())
       rows.push(/* html */ `<button type="button" role="menuitem" data-action="ask">
         <span class="icon-help"></span><span class="name">${t("What's there?")}</span>
+      </button>`);
+    const pinRow = this.rows.find(({ ref }) => pinKindOf(ref.type) && MapEntities.getName(ref));
+    if (pinRow && canOfferPin())
+      rows.push(/* html */ `<button type="button" role="menuitem" data-action="pin" data-kind="${pinKindOf(pinRow.ref.type)}" data-name="${escapeHtml(MapEntities.getName(pinRow.ref) ?? "")}">
+        <span class="icon-pin"></span><span class="name">${t("Pin this place")}</span>
       </button>`);
 
     root.innerHTML = /* html */ `
@@ -230,6 +236,13 @@ class ContextMenuController {
     }
     if (button.dataset.action === "attack") {
       this.attack();
+      return;
+    }
+    if (button.dataset.action === "pin") {
+      const kind = pinKindOf(button.dataset.kind ?? "");
+      const name = button.dataset.name ?? "";
+      this.close();
+      if (kind && name) pinNamedPlace(kind, name);
       return;
     }
 

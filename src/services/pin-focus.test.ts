@@ -22,14 +22,18 @@ afterEach(() => {
 
 function stubPack(): void {
   vi.stubGlobal("pack", {
-    burgs: [
-      { i: 0 },
-      { i: 1, name: "Thornhallow", x: 10, y: 20, province: 1, state: 1, cell: 3 }
-    ],
+    burgs: [{ i: 0 }, { i: 1, name: "Thornhallow", x: 10, y: 20, province: 1, state: 1, cell: 3 }],
     provinces: [{ i: 0 }, { i: 1, name: "Highvale", pole: [30, 40], center: 3 }],
     states: [{ i: 0 }, { i: 1, name: "Northreach", pole: [50, 60], center: 3 }],
     zones: [{ i: 1, name: "Oldwood", cells: [3] }],
-    cells: { p: [[0, 0], [1, 1], [2, 2], [12, 22]] }
+    cells: {
+      p: [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [12, 22]
+      ]
+    }
   });
 }
 

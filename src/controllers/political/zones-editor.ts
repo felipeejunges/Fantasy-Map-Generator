@@ -9,6 +9,7 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
+import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
 import type { LegendItem } from "@/types/legend";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteIcon } from "@/ui/dialog/dialog-helpers";
@@ -29,7 +30,7 @@ import { unique } from "@/utils/array-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
-import { errorText } from "@/utils/string-utils";
+import { errorText, escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "zonesEditor" as const;
 const CSV_COLUMNS = ["Id", "Color", "Description", "Type", "Tags", "Cells", "Area", "Population"];
@@ -166,6 +167,7 @@ function renderDialog(): void {
     else if (target.classList.contains("zoneRemove")) zoneRemove(zone);
     else if (target.classList.contains("zoneHide")) toggleVisibility(zone);
     else if (target.classList.contains("zonePassage")) togglePassage(zone);
+    else if (target.dataset.lorePin) pinNamedPlace("zone", target.dataset.name ?? zone.name);
     else if (target.classList.contains("zoneFog")) toggleFog(zone, target.classList);
   });
 
@@ -278,6 +280,7 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="reorder" data-tip="${t("Drag to raise or lower the zone")}" class="icon-resize-vertical"></span>
+      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="zone" data-name="${escapeHtml(name)}"></span>` : ""}
       <span data-col="focus" data-tip="${t("Toggle zone focus")}" class="zoneFog icon-pin ${focused ? "" : "inactive"} ${cells.length ? "" : "placeholder"}"></span>
       <span data-col="passage" data-tip="${impassable ? t("Impassable: routes go around the zone. Click to allow routes") : t("Passable: routes may cross the zone. Click to block routes")}" class="zonePassage icon-cancel-circled pointer ${impassable ? "" : "inactive"}"></span>
       <span data-col="visibility" data-tip="${t("Toggle zone visibility")}" class="zoneHide icon-eye ${cells.length ? "" : " placeholder"}"></span>
