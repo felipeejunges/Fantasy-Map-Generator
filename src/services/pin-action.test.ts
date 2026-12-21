@@ -14,6 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   options.map.viewOnly = false;
   options.map.inspect = false;
+  options.map.pinFromParent = false;
   window.history.replaceState({}, "", "/");
 });
 
@@ -31,6 +32,9 @@ describe("pin action", () => {
     expect(canOfferPin()).toBe(true);
     options.map.inspect = true;
     expect(canOfferPin()).toBe(false);
+    options.map.pinFromParent = true;
+    expect(canOfferPin()).toBe(true);
+    options.map.pinFromParent = false;
     options.map.inspect = false;
     options.map.viewOnly = true;
     expect(canOfferPin()).toBe(false);

@@ -654,7 +654,7 @@ function renderStatesPage(view: TableView<State>): void {
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
-      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="state" data-name="${escapeHtml(s.name ?? "")}"></span>` : ""}
+      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="state" data-name="${escapeHtml(s.fullName || s.name || "")}"></span>` : ""}
       <span data-col="focus" data-tip="${t("Toggle state focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>
       <span data-col="lock" data-tip="${t("Lock")}" class="icon-lock${s.lock ? "" : "-open"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>
@@ -775,11 +775,14 @@ function stateChangeExpansionism(state: number, line: HTMLElement, value: string
 
 function toggleFog(state: number, cl: DOMTokenList): void {
   if (options.app.mode) return;
+  const focusing = cl.contains("inactive");
   const path = select(Layers.get("states").find(document, "statesBody")).select(`#state${state}`).attr("d");
   const id = `focusState${state}`;
-  cl.contains("inactive") ? fog(id, path) : unfog(id);
+  focusing ? fog(id, path) : unfog(id);
   cl.toggle("inactive");
   refreshStateEditor();
+  const name = pack.states[state]?.fullName || pack.states[state]?.name;
+  if (focusing && name) pinNamedPlace("state", name);
 }
 
 function toggleLegend(): void {
