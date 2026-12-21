@@ -18,7 +18,7 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
-import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
+import { canOfferPin, lorePinColumnHidden, pinNamedPlace } from "@/services/pin-action";
 import type { LegendItem } from "@/types/legend";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -32,6 +32,7 @@ import {
   initEditorTable,
   renderEditorHeader,
   renderEditorPagination,
+  setModeHiddenColumns,
   type TableView
 } from "@/ui/dialog/table";
 import {
@@ -240,6 +241,7 @@ const columns: EditorColumn<State>[] = [
   },
   { key: "note", width: "1.1em" },
   { key: "locate", width: "1.1em" },
+  { key: "lorePin", width: "1.1em", permanent: true },
   { key: "focus", width: "1.1em" },
   { key: "lock", width: "1.1em" },
   { key: "remove", width: "1.4em", permanent: true }
@@ -376,6 +378,7 @@ function renderDialog(): void {
     columns,
     onUpdate: () => Dialog.update(dialogId, { width: "fit-content", position })
   });
+  setModeHiddenColumns(dialogId, lorePinColumnHidden());
 
   ensureEl("statesSearch").addEventListener("input", onSearchInput);
 
@@ -575,6 +578,7 @@ function renderStatesPage(view: TableView<State>): void {
         <div data-col="tags" class="placeholder"></div>
         <div data-col="note"></div>
         <div data-col="locate"></div>
+        <div data-col="lorePin"></div>
         <div data-col="focus"></div>
         <div data-col="lock"></div>
         <div data-col="remove"></div>
@@ -654,7 +658,11 @@ function renderStatesPage(view: TableView<State>): void {
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
-      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="state" data-name="${escapeHtml(s.fullName || s.name || "")}"></span>` : ""}
+      ${
+        canOfferPin()
+          ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="state" data-name="${escapeHtml(s.fullName || s.name || "")}"></span>`
+          : `<span data-col="lorePin" class="placeholder"></span>`
+      }
       <span data-col="focus" data-tip="${t("Toggle state focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>
       <span data-col="lock" data-tip="${t("Lock")}" class="icon-lock${s.lock ? "" : "-open"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>

@@ -9,7 +9,7 @@ import { Layers } from "@/renderers/layers";
 import { LegendBoxes } from "@/renderers/legend-boxes";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
-import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
+import { canOfferPin, lorePinColumnHidden, pinNamedPlace } from "@/services/pin-action";
 import type { LegendItem } from "@/types/legend";
 import { Dialog } from "@/ui/dialog/dialog";
 import { noteIcon } from "@/ui/dialog/dialog-helpers";
@@ -21,6 +21,7 @@ import {
   initEditorTable,
   renderEditorHeader,
   renderEditorPagination,
+  setModeHiddenColumns,
   type TableView
 } from "@/ui/dialog/table";
 import type { FillBoxElement } from "@/ui/elements/fill-box";
@@ -53,6 +54,7 @@ const columns: EditorColumn<ZoneRow>[] = [
   },
   { key: "note", width: "1.1em" },
   { key: "reorder", width: "1.1em" },
+  { key: "lorePin", width: "1.1em", permanent: true },
   { key: "focus", width: "1.1em" },
   { key: "passage", width: "1.1em" },
   { key: "visibility", width: "1.1em" },
@@ -131,6 +133,7 @@ function renderDialog(): void {
     columns,
     onUpdate: () => Dialog.update(dialogId, { width: "fit-content", position })
   });
+  setModeHiddenColumns(dialogId, lorePinColumnHidden());
   applyLineHighlighting("zonesEditor", ({ target }) => {
     const zone = target.closest<SVGElement>("[data-layer=zones] [id^='zone']");
     return zone && /^zone\d+$/.test(zone.id) ? Number(zone.id.slice(4)) : undefined;
@@ -280,7 +283,11 @@ function renderZonesPage(view: TableView<ZoneRow>): void {
       </div>
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="reorder" data-tip="${t("Drag to raise or lower the zone")}" class="icon-resize-vertical"></span>
-      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="zone" data-name="${escapeHtml(name)}"></span>` : ""}
+      ${
+        canOfferPin()
+          ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="zone" data-name="${escapeHtml(name)}"></span>`
+          : `<span data-col="lorePin" class="placeholder"></span>`
+      }
       <span data-col="focus" data-tip="${t("Toggle zone focus")}" class="zoneFog icon-pin ${focused ? "" : "inactive"} ${cells.length ? "" : "placeholder"}"></span>
       <span data-col="passage" data-tip="${impassable ? t("Impassable: routes go around the zone. Click to allow routes") : t("Passable: routes may cross the zone. Click to block routes")}" class="zonePassage icon-cancel-circled pointer ${impassable ? "" : "inactive"}"></span>
       <span data-col="visibility" data-tip="${t("Toggle zone visibility")}" class="zoneHide icon-eye ${cells.length ? "" : " placeholder"}"></span>

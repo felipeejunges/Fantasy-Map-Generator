@@ -13,6 +13,11 @@ export function canOfferPin(): boolean {
   return canPinFromMap() && !!parentOrigin();
 }
 
+/** Keep the overview grid aligned: the pin cell is a real column, hidden when the map cannot pin. */
+export function lorePinColumnHidden(): string[] {
+  return canOfferPin() ? [] : ["lorePin"];
+}
+
 export function pinNamedPlace(kind: NamedPinKind, name: string): void {
   if (!canOfferPin()) return;
   const crop = defaultCrop(kind);
