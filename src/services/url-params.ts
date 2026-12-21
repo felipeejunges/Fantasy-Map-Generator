@@ -6,7 +6,9 @@ import { registerMap } from "@/model/map-history";
 import type { Burg } from "@/model/political/burgs-generator";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
+import { applyUrlMode } from "@/services/map-mode";
 import { getRequestedMapSize } from "@/services/map-size";
+import { applyPinFocus, pinFromUrl } from "@/services/pin-focus";
 import { StylePresetsService } from "@/services/style-presets";
 import { App } from "@/ui/app-commands";
 import { toggleAssistant } from "@/ui/assistant-bubble";
@@ -67,6 +69,7 @@ export async function checkLoadParameters(): Promise<void> {
 /** The start-up path: style, world, layers, then wherever the URL says to look */
 export async function generateMapOnLoad(config?: GenerationConfig): Promise<void> {
   await StylePresetsService.applyOnLoad(); // the previously selected default or custom style
+  applyUrlMode();
   const generated = await App.generate(config);
   App.applyLayersPreset();
   applyGraphSize();
@@ -75,6 +78,8 @@ export async function generateMapOnLoad(config?: GenerationConfig): Promise<void
   if (generated) registerMap();
   fitMapToScreen();
   focusOn();
+  const { publishCatalog } = await import("@/services/io/parent-pin");
+  publishCatalog();
   toggleAssistant();
   if (generated) showReports();
 }
@@ -95,21 +100,11 @@ export function focusOn(): void {
   }
 
   const scaleParam = params.get("scale");
-  const cellParam = params.get("cell");
-  const burgParam = params.get("burg");
-  if (!scaleParam && !cellParam && !burgParam) return;
-
   const zoom = +(scaleParam ?? 0) || 8;
-
-  if (cellParam) {
-    const [x, y] = pack.cells.p[+cellParam];
-    zoomTo(x, y, zoom, 1600);
-    return;
-  }
-
-  if (burgParam) {
-    const burg = Number.isNaN(+burgParam) ? pack.burgs.find(b => b.name === burgParam) : pack.burgs[+burgParam];
-    if (burg) zoomTo(burg.x, burg.y, zoom, 1600);
+  const requested = pinFromUrl(params);
+  if (!scaleParam && !requested) return;
+  if (requested) {
+    applyPinFocus(requested.pin, requested.crop, zoom);
     return;
   }
 

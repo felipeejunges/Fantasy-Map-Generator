@@ -506,9 +506,9 @@ const TEMPLATE = /* html */ `
   <div class="optionsActions">
     <button
       id="configureWorld"
-      data-tip="${t("Open the World Configurator to set the map position on the globe and the world climate")}"
+      data-tip="${t("World Editor")}"
     >
-      ${t("Climate")}
+      ${t("World")}
     </button>
     <button
       id="setupLore"
@@ -549,7 +549,7 @@ function addListeners(): void {
   const onClick = (event: Event) => {
     const target = event.target as HTMLElement;
     if (target.id === "restoreDefaultMapSize") restoreDefaultMapSize();
-    else if (target.id === "configureWorld") Controllers.WorldConfigurator.open();
+    else if (target.id === "configureWorld") Controllers.WorldEditor.open();
     else if (target.id === "setupLore") Controllers.LoreEditor.open();
     else if (target.id === "optionsMapHistory") showSeedHistoryDialog();
     else if (target.id === "optionsCopySeed") copyMapURL();
@@ -620,19 +620,25 @@ export function syncOptionInputs(): void {
 
 function syncViewOnly(): void {
   const viewOnly = !!options.map.viewOnly;
+  const inspect = !!options.map.inspect;
   document.body.classList.toggle("view-only", viewOnly);
+  document.body.classList.toggle("inspect", inspect);
   if (viewOnly) findEl("layersTab")?.click();
+  if (inspect) {
+    void import("@/services/inspect-ui").then(({ watchInspectDialogs }) => watchInspectDialogs());
+  }
 
   const saveButton = findEl<HTMLButtonElement>("saveButton");
   if (!saveButton) return;
-  saveButton.disabled = viewOnly;
-  saveButton.dataset.tip = viewOnly
-    ? parentOrigin()
-      ? t("The map is in view-only mode and cannot be backed up")
-      : t("The map is in view-only mode and cannot be saved")
-    : parentOrigin()
-      ? t("Download or back up the map file")
-      : t("Save fully-functional map file");
+  saveButton.disabled = viewOnly || inspect;
+  saveButton.dataset.tip =
+    viewOnly || inspect
+      ? parentOrigin()
+        ? t("The map is in view-only mode and cannot be backed up")
+        : t("The map is in view-only mode and cannot be saved")
+      : parentOrigin()
+        ? t("Download or back up the map file")
+        : t("Save fully-functional map file");
 }
 
 function syncManors(): void {

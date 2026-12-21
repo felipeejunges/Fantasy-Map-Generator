@@ -21,8 +21,8 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-describe("browser save posts to the parent", () => {
-  it("posts the stored text after the browser write resolves", async () => {
+describe("browser save stays local", () => {
+  it("does not post the stored text after the browser write resolves", async () => {
     window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
     writeQuick.mockResolvedValue(undefined);
     const post = vi.spyOn(window.parent, "postMessage");
@@ -30,10 +30,7 @@ describe("browser save posts to the parent", () => {
     await Save.writeToStorage("MAP-TEXT", "quick");
 
     expect(writeQuick).toHaveBeenCalledOnce();
-    expect(post).toHaveBeenCalledExactlyOnceWith(
-      { type: "lore-n-roll:azgaar-save", map: "MAP-TEXT" },
-      "https://app.loreandroll.com"
-    );
+    expect(post).not.toHaveBeenCalled();
   });
 
   it("does not post when the browser write rejects", async () => {
