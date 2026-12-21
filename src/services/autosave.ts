@@ -16,7 +16,7 @@ export function initiateAutosave(): void {
 
   async function autosave() {
     const timeoutMinutes = options.app.autosave.interval;
-    if (!timeoutMinutes || options.map.viewOnly) return;
+    if (!timeoutMinutes || options.map.viewOnly || options.map.inspect) return;
 
     const diffInMinutes = (Date.now() - lastSavedAt) / MINUTE;
     if (diffInMinutes < timeoutMinutes) return;

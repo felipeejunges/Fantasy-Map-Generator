@@ -19,6 +19,9 @@ const TEMPLATE = /* html */ `
     >
       ${t("Coastlines")}
     </button>
+    <button id="editClimateButton" data-tip="${t("Climate Editor")}">
+      ${t("Climate")}
+    </button>
     <button id="openChronicleButton" data-tip="${t("Chronicle: events history")}">
       ${t("Chronicle")}
     </button>
@@ -49,6 +52,7 @@ const TEMPLATE = /* html */ `
     >
       ${t("Heightmap")}
     </button>
+    <button id="overviewKoppenButton" data-tip="${t("Köppen Classes Overview")}">${t("Köppen")}</button>
     <button id="overviewMarkersButton" data-tip="${t("Markers Overview")}" data-shortcut="Shift + K">
       ${t("Markers")}
     </button>
@@ -94,6 +98,7 @@ const TEMPLATE = /* html */ `
       ${t("Trade")}
     </button>
     <button id="editUnitsButton" data-tip="${t("Units Editor")}" data-shortcut="Shift + Q">${t("Units")}</button>
+    <button id="editWorldButton" data-tip="${t("World Editor")}">${t("World")}</button>
     <button id="editZonesButton" data-tip="${t("Zones Editor")}" data-shortcut="Shift + Z">${t("Zones")}</button>
   </div>
   <div class="separator">${t("Regenerate")}</div>
@@ -224,6 +229,12 @@ ensureEl("toolsContent").addEventListener("click", event => {
   if (options.app.mode) return toast(t("Exit customization mode first"), "error");
   if (!(event instanceof MouseEvent) || !(event.target instanceof HTMLElement)) return;
   if (event.target.tagName !== "BUTTON") return;
-  const command = MAP_COMMANDS.find(command => command.id === (event.target as HTMLElement).id);
+  const id = (event.target as HTMLElement).id;
+  if (
+    options.map.inspect &&
+    (id.startsWith("regenerate") || id.startsWith("add") || id === "editHeightmapButton" || id.startsWith("open"))
+  )
+    return;
+  const command = MAP_COMMANDS.find(command => command.id === id);
   if (command) void command.run(event);
 });

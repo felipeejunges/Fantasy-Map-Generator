@@ -355,6 +355,9 @@ class DialogManager {
     instance.opener = document.activeElement;
     element.hidden = false;
     if (instance.content.style.display === "none") instance.content.style.display = ""; // markup may start hidden
+    if (document.body.classList.contains("inspect")) {
+      void import("@/services/inspect-ui").then(({ applyInspectReadOnly }) => applyInspectReadOnly(instance.content));
+    }
     this.#size(instance);
     this.#place(instance);
     element.style.zIndex = String(BASE_Z_INDEX);

@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  listenForParentApply,
+  onParentApply,
+  PARENT_APPLY_TYPE,
+  PARENT_CATALOG_TYPE,
+  PARENT_PIN_TYPE,
+  publishCatalog,
+  publishPin,
+  readCatalog
+} from "./parent-pin";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  options.map.viewOnly = false;
+  options.map.inspect = false;
+  window.history.replaceState({}, "", "/");
+  onParentApply(() => undefined);
+});
+
+describe("readCatalog", () => {
+  it("lists named places and skips removed or blank names", () => {
+    vi.stubGlobal("pack", {
+      burgs: [
+        { i: 0, name: "" },
+        { i: 1, name: "Thornhallow" },
+        { i: 2, name: "Gone", removed: true }
+      ],
+      provinces: [{ i: 1, name: "Highvale" }],
+      states: [{ i: 1, name: "Northreach" }],
+      zones: [{ i: 1, name: "Oldwood" }]
+    });
+
+    expect(readCatalog()).toEqual({
+      burgs: [{ id: 1, name: "Thornhallow" }],
+      provinces: [{ id: 1, name: "Highvale" }],
+      states: [{ id: 1, name: "Northreach" }],
+      zones: [{ id: 1, name: "Oldwood" }]
+    });
+  });
+});
+
+describe("publishCatalog", () => {
+  it("posts the catalog to the parent origin", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    vi.stubGlobal("pack", {
+      burgs: [{ i: 1, name: "Thornhallow" }],
+      provinces: [],
+      states: [],
+      zones: []
+    });
+    const post = vi.spyOn(window.parent, "postMessage");
+
+    publishCatalog();
+
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      {
+        type: PARENT_CATALOG_TYPE,
+        burgs: [{ id: 1, name: "Thornhallow" }],
+        provinces: [],
+        states: [],
+        zones: []
+      },
+      "https://app.loreandroll.com"
+    );
+  });
+});
+
+describe("publishPin", () => {
+  it("posts a pin from an editable embedded map", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+
+    publishPin({ kind: "burg", name: "Thornhallow" }, "everything");
+
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      { type: PARENT_PIN_TYPE, pin: { kind: "burg", name: "Thornhallow" }, crop: "everything" },
+      "https://app.loreandroll.com"
+    );
+  });
+
+  it("stays quiet in inspect and view-only", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+
+    options.map.inspect = true;
+    publishPin({ kind: "burg", name: "Thornhallow" });
+    options.map.inspect = false;
+    options.map.viewOnly = true;
+    publishPin({ kind: "burg", name: "Thornhallow" });
+
+    expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe("listenForParentApply", () => {
+  it("applies a pin from the parent origin and ignores another origin", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const applied: unknown[] = [];
+    onParentApply(request => applied.push(request));
+    listenForParentApply();
+
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://evil.example",
+        source: window.parent,
+        data: { type: PARENT_APPLY_TYPE, pin: { kind: "burg", name: "Thornhallow" }, crop: "everything" }
+      })
+    );
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://app.loreandroll.com",
+        source: window.parent,
+        data: { type: PARENT_APPLY_TYPE, pin: { kind: "province", name: "Highvale" }, crop: "area" }
+      })
+    );
+
+    expect(applied).toEqual([{ pin: { kind: "province", name: "Highvale" }, crop: "area" }]);
+  });
+});
