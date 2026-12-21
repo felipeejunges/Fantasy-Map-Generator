@@ -1,11 +1,14 @@
-// Apply a location pin: zoom a burg, fog an area, and honor the stored crop.
+// Apply a location pin: zoom a burg, fit and fog an area, and honor the stored focus.
 
 import { fog, unfog } from "@/renderers/overlays/fogging";
+import { viewport } from "@/renderers/viewport/viewport";
 import type { ApplyRequest, MapPin, NamedPinKind } from "@/services/io/parent-pin";
+import type { Point } from "@/types/global";
 import { zoomTo } from "@/ui/map/zoom";
-import { getIsolines, getVertexPath } from "@/utils/path-utils";
+import { getBounds, getIsolines, getVertexPath } from "@/utils/path-utils";
 
 const DEFAULT_ZOOM = 8;
+const AREA_MAX_SCALE = { province: 4, state: 2, zone: 3 } as const;
 
 function namedRow<T extends { i: number; name?: string; removed?: boolean }>(
   rows: T[] | undefined,
@@ -68,9 +71,35 @@ function containingArea(
   return;
 }
 
-function zoomArea(kind: "province" | "state" | "zone", id: number, zoom: number): void {
+function areaPoints(kind: "province" | "state" | "zone", id: number): Point[] {
+  if (kind === "zone") {
+    return (pack.zones[id]?.cells ?? []).map(cell => pack.cells.p[cell]).filter(Boolean);
+  }
+  const membership = kind === "state" ? pack.cells.state : pack.cells.province;
+  const points: Point[] = [];
+  const cells = pack.cells.i ?? pack.cells.p.map((_, index) => index);
+  for (const cell of cells) {
+    const point = pack.cells.p[cell];
+    if (membership[cell] === id && point) points.push(point);
+  }
+  return points;
+}
+
+function zoomArea(kind: "province" | "state" | "zone", id: number): void {
+  const points = areaPoints(kind, id);
+  if (points.length) {
+    const [x0, y0, x1, y1] = getBounds(points);
+    const fit = Math.min(
+      AREA_MAX_SCALE[kind],
+      (viewport.width * 0.65) / Math.max(1, x1 - x0),
+      (viewport.height * 0.65) / Math.max(1, y1 - y0)
+    );
+    // zoomTo already clamps to the map's cover scale, which can sit below 1 in a small iframe
+    zoomTo((x0 + x1) / 2, (y0 + y1) / 2, fit, 1600);
+    return;
+  }
   const point = areaPoint(kind, id);
-  if (point) zoomTo(point[0], point[1], zoom, 1600);
+  if (point) zoomTo(point[0], point[1], AREA_MAX_SCALE[kind], 1600);
 }
 
 function fogArea(kind: "province" | "state" | "zone", id: number): void {
@@ -101,7 +130,7 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     const burg = burgByName(pin.name);
     if (!burg) return false;
     const area = crop && crop !== "everything" ? containingArea(pin.name, crop) : undefined;
-    if (area) zoomArea(area.kind, area.id, zoom);
+    if (area) zoomArea(area.kind, area.id);
     else zoomTo(burg.x, burg.y, zoom, 1600);
     return true;
   }
@@ -111,7 +140,7 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     pin.name
   );
   if (!row?.i) return false;
-  zoomArea(pin.kind, row.i, zoom);
+  zoomArea(pin.kind, row.i);
   if ((crop ?? "area") === "area") fogArea(pin.kind, row.i);
   return true;
 }
