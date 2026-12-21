@@ -60,6 +60,13 @@ describe("applyPinFocus", () => {
     expect(fog).not.toHaveBeenCalled();
   });
 
+  it("fits a burg crop to the containing province without fog", () => {
+    stubPack();
+    expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "province")).toBe(true);
+    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 4, 1600);
+    expect(fog).not.toHaveBeenCalled();
+  });
+
   it("fits a state pin and fogs the area", () => {
     stubPack();
     document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
