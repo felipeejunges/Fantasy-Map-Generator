@@ -3,16 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/ui/map/zoom", () => ({ zoomTo: vi.fn() }));
 vi.mock("@/renderers/overlays/fogging", () => ({ fog: vi.fn(), unfog: vi.fn() }));
-vi.mock("@/renderers/layers", () => ({
-  Layers: {
-    get: () => ({
-      find: () => document.body
-    })
-  }
+vi.mock("@/utils/path-utils", () => ({
+  getIsolines: vi.fn(() => ({})),
+  getVertexPath: vi.fn(() => "")
 }));
 
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { zoomTo } from "@/ui/map/zoom";
+import { getIsolines } from "@/utils/path-utils";
 import { applyPinFocus } from "./pin-focus";
 
 afterEach(() => {
@@ -65,5 +63,19 @@ describe("applyPinFocus", () => {
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "everything")).toBe(true);
     expect(unfog).toHaveBeenCalled();
     expect(fog).not.toHaveBeenCalled();
+  });
+
+  it("still zooms a state pin when the area path is missing", () => {
+    stubPack();
+    expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area")).toBe(true);
+    expect(zoomTo).toHaveBeenCalledWith(50, 60, 8, 1600);
+    expect(fog).not.toHaveBeenCalled();
+  });
+
+  it("fogs a state pin from the pack isoline when the fill layer is hidden", () => {
+    stubPack();
+    vi.mocked(getIsolines).mockReturnValue({ 1: { fill: "M1 1" } });
+    expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area")).toBe(true);
+    expect(fog).toHaveBeenCalledWith("focusState1", "M1 1");
   });
 });

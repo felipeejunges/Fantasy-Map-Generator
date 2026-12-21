@@ -1,10 +1,9 @@
 // Apply a location pin: zoom a burg, fog an area, and honor the stored crop.
 
-import { select } from "d3";
-import { Layers } from "@/renderers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import type { ApplyRequest, MapPin, NamedPinKind } from "@/services/io/parent-pin";
 import { zoomTo } from "@/ui/map/zoom";
+import { getIsolines, getVertexPath } from "@/utils/path-utils";
 
 const DEFAULT_ZOOM = 8;
 
@@ -39,13 +38,19 @@ function areaPoint(kind: "province" | "state" | "zone", id: number): [number, nu
 }
 
 function areaPath(kind: "province" | "state" | "zone", id: number): string | undefined {
-  if (kind === "state") {
-    return select(Layers.get("states").find(document, "statesBody")).select(`#state${id}`).attr("d") || undefined;
+  const selector = kind === "state" ? `#state${id}` : kind === "province" ? `#province${id}` : `#zone${id}`;
+  const drawn = document.querySelector(selector)?.getAttribute("d");
+  if (drawn) return drawn;
+  if (kind === "zone") {
+    const cells = pack.zones[id]?.cells;
+    return cells?.length ? getVertexPath(cells, pack) : undefined;
   }
-  if (kind === "province") {
-    return select(Layers.get("provinces").find()).select(`#province${id}`).attr("d") || undefined;
-  }
-  return select(Layers.get("zones").find()).select(`#zone${id}`).attr("d") || undefined;
+  const isolines = getIsolines(
+    pack,
+    cellId => (kind === "state" ? pack.cells.state[cellId] : pack.cells.province[cellId]),
+    { fill: true }
+  );
+  return isolines[id]?.fill;
 }
 
 function containingArea(
