@@ -28,7 +28,7 @@ import { BrowserSaves } from "@/services/io/browser-saves";
 import { MapRepair } from "@/services/io/map-repair";
 import { publishCatalog } from "@/services/io/parent-pin";
 import { parentOrigin } from "@/services/io/parent-save";
-import { applyUrlMode } from "@/services/map-mode";
+import { applyUrlMode, blocksEdit } from "@/services/map-mode";
 import { StylePresetsService } from "@/services/style-presets";
 import { focusOn, generateMapOnLoad } from "@/services/url-params";
 import { clearCache, compareVersions, isValidVersion, parseMapVersion, VERSION } from "@/services/versioning";
@@ -48,6 +48,7 @@ import { safeParseJSON } from "@/utils/string-utils";
 
 /** Load the most recent browser save, quick or auto */
 async function quickLoad(): Promise<void> {
+  if (blocksEdit()) return;
   const latest = await BrowserSaves.latest();
   if (latest) return loadFromBrowser(latest.id);
   toast(
@@ -60,11 +61,13 @@ async function quickLoad(): Promise<void> {
 }
 
 async function loadFromBrowser(id: string): Promise<void> {
+  if (blocksEdit()) return;
   const blob = await BrowserSaves.read(id);
   if (blob) loadMapPrompt(blob);
 }
 
 async function loadFromDropbox(): Promise<void> {
+  if (blocksEdit()) return;
   const mapPath = ensureEl<HTMLInputElement>("loadFromDropboxSelect").value;
 
   log.info("Loading map from Dropbox:", mapPath);
@@ -92,6 +95,7 @@ async function createSharableDropboxLink(): Promise<void> {
 }
 
 function loadMapPrompt(blob: Blob): void {
+  if (blocksEdit()) return;
   const current = mapHistory.at(-1);
   const workingTime = current ? (Date.now() - current.registeredAt) / 60000 : 0; // minutes
   if (workingTime < 5) {
