@@ -125,6 +125,24 @@ async function exportToPng(): Promise<void> {
   }
 }
 
+/** PNG data URL of the current map view, for the embedding Lore page. */
+export async function exportCurrentViewPngDataUrl(): Promise<string> {
+  const url = await getMapURL("png");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d")!;
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => reject(new Error("Cannot load map image for PNG export"));
+    img.src = url;
+  });
+}
+
 /** A data URL of the map region at `scale` times its pixel size, as the map is styled and layered now */
 async function getRegionImage(
   region: Region,

@@ -37,6 +37,8 @@ beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   document.body.innerHTML = DIALOGS_MARKUP;
+  options.map.inspect = false;
+  options.map.viewOnly = false;
 });
 
 it("lists browser saves with their actions", async () => {
@@ -73,6 +75,21 @@ it("drops the list when the dialog closes", async () => {
   const { Dialog } = await import("@/ui/dialog/dialog"); // the instance the freshly imported pane uses
   Dialog.close("loadMapData");
   expect(document.getElementById("browserSaves")?.childElementCount).toBe(0);
+});
+
+it("keeps inspect maps from opening save, export, or load", async () => {
+  options.map.inspect = true;
+  const { pickMapFile, showExportPane, showLoadPane, showSavePane } = await import("./io-panes");
+
+  showSavePane();
+  showExportPane();
+  await showLoadPane();
+  pickMapFile();
+
+  expect(document.querySelector(".dialog-window:has(#saveMapData)")).toBeNull();
+  expect(document.querySelector(".dialog-window:has(#exportMapData)")).toBeNull();
+  expect(document.querySelector(".dialog-window:has(#loadMapData)")).toBeNull();
+  expect(services.BrowserSaves.list).not.toHaveBeenCalled();
 });
 
 it("keeps embedded backup and export as separate dialogs", async () => {

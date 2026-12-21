@@ -3,8 +3,11 @@ import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
+import { exportCurrentViewPngDataUrl } from "@/services/io/export";
+import { listenForParentExportRequest } from "@/services/io/parent-export";
 import { listenForParentApply, onParentApply } from "@/services/io/parent-pin";
 import { listenForParentSaveRequest, parentOrigin } from "@/services/io/parent-save";
+import { blocksEdit } from "@/services/map-mode";
 import { applyRequest } from "@/services/pin-focus";
 import { Dialog } from "@/ui/dialog/dialog";
 import { checkbox } from "@/ui/elements/checkbox";
@@ -267,6 +270,7 @@ function syncViewOnlyCopy(): void {
 const closeButton = (id: string) => [{ label: t("Close"), onClick: () => Dialog.close(id) }];
 
 function showSavePane(): void {
+  if (blocksEdit()) return;
   ensureEl<HTMLInputElement>("saveViewOnly").checked = false; // a view-only save is chosen each time
   syncViewOnlyCopy();
 
@@ -280,6 +284,7 @@ function showSavePane(): void {
 }
 
 function showExportPane(): void {
+  if (blocksEdit()) return;
   openExportPane(t("Export map data"));
 }
 
@@ -296,6 +301,7 @@ function openExportPane(title: string, width = "26em"): void {
 }
 
 async function showLoadPane(): Promise<void> {
+  if (blocksEdit()) return;
   Dialog.open("loadMapData", {
     title: t("Load Map"),
     width: "auto",
@@ -388,6 +394,7 @@ function copyLinkToClipboard(): void {
 const URL_PATTERN = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-/]))?/;
 
 function loadURL(): void {
+  if (blocksEdit()) return;
   Dialog.message({
     message: /* html */ `${t("Provide URL to map file")}:
     <input id="mapURL" type="url" style="width: 24em" placeholder="https://e-cloud.com/test.map" />
@@ -511,6 +518,7 @@ mapInput.onchange = () => {
 
 /** Ask for a map file; the input and its single listener live for the page */
 export function pickMapFile(): void {
+  if (blocksEdit()) return;
   mapInput.click();
 }
 
@@ -522,6 +530,7 @@ function initialize(): void {
     }
     return Services.Save.prepareMapData();
   });
+  listenForParentExportRequest(() => exportCurrentViewPngDataUrl());
   onParentApply(applyRequest);
   listenForParentApply();
   for (const id of ["exportMapData", "saveMapData", "loadMapData"]) {

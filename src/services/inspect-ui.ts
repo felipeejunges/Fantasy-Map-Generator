@@ -1,6 +1,6 @@
 // Inspect keeps the real lists and detail panels, and turns edit controls off.
 
-import { isInspect } from "@/services/map-mode";
+import { canPinFromMap, isInspect } from "@/services/map-mode";
 
 const HIDE = [
   ".icon-pencil",
@@ -12,8 +12,6 @@ const HIDE = [
   "[data-col='edit']",
   "[data-col='remove']",
   "[data-col='lock']",
-  "[data-col='lorePin']",
-  "[data-lore-pin]",
   "#burgRemove",
   "#burgLock",
   "#burgRelocate",
@@ -22,14 +20,17 @@ const HIDE = [
   "#burgEditEmblem",
   "#burgSetPreviewLink",
   "#burgGroupConfigure"
-].join(",");
+];
+
+const HIDE_PIN = ["[data-col='lorePin']", "[data-lore-pin]"];
 
 const KEEP_INPUT = "input[type='search'], input[data-inspect-keep], select[data-inspect-keep], .inspect-keep";
 
 export function applyInspectReadOnly(root: ParentNode = document): void {
   if (!isInspect()) return;
 
-  root.querySelectorAll<HTMLElement>(HIDE).forEach(el => {
+  const hide = canPinFromMap() ? HIDE : [...HIDE, ...HIDE_PIN];
+  root.querySelectorAll<HTMLElement>(hide.join(",")).forEach(el => {
     el.hidden = true;
     el.style.display = "none";
   });

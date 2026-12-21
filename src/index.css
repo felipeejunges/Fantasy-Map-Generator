@@ -474,7 +474,8 @@ body.inspect #toolsContent #addFeature,
 body.inspect #editHeightmapButton,
 body.inspect #openSubmapTool,
 body.inspect #openTransformTool,
-body.inspect #openWrapTool {
+body.inspect #openWrapTool,
+body.inspect #sticked :is(#newMapButton, #exportButton, #saveButton, #loadButton) {
   display: none !important;
 }
 
@@ -483,7 +484,10 @@ body.inspect .icon-trash-empty,
 body.inspect .locks,
 body.inspect [data-col="edit"],
 body.inspect [data-col="remove"],
-body.inspect [data-col="lock"],
-body.inspect [data-lore-pin] {
+body.inspect [data-col="lock"] {
+  display: none !important;
+}
+
+body.inspect:not(.inspect-pin) [data-lore-pin] {
   display: none !important;
 }
