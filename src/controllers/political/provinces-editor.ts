@@ -25,7 +25,7 @@ import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
 import { Csv } from "@/services/io/csv";
-import { canOfferPin, pinNamedPlace } from "@/services/pin-action";
+import { canOfferPin, lorePinColumnHidden, pinNamedPlace } from "@/services/pin-action";
 import { speak } from "@/services/speech";
 import { developmentTip } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -39,6 +39,7 @@ import {
   initEditorTable,
   renderEditorHeader,
   renderEditorPagination,
+  setModeHiddenColumns,
   type TableView
 } from "@/ui/dialog/table";
 import {
@@ -212,6 +213,7 @@ const columns: EditorColumn<Province>[] = [
   { key: "note", width: "1.1em" },
   { key: "independence", width: "1.1em" },
   { key: "locate", width: "1.1em" },
+  { key: "lorePin", width: "1.1em", permanent: true },
   { key: "focus", width: "1.1em" },
   { key: "lock", width: "1.1em" },
   { key: "remove", width: "1.4em", permanent: true }
@@ -333,6 +335,7 @@ function renderDialog(): void {
     columns,
     onUpdate: () => Dialog.update(dialogId, { width: "fit-content", position })
   });
+  setModeHiddenColumns(dialogId, lorePinColumnHidden());
   applyLineHighlighting("provincesEditor", ({ cellId }) => pack.cells.province[cellId]);
 
   ensureEl("provincesEditorRefresh").addEventListener("click", refreshProvincesEditor);
@@ -531,7 +534,11 @@ function renderProvincesPage(view: TableView<Province>): void {
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="independence" data-tip="${t("Declare province independence (turn non-capital province with burgs into a new state)")}" class="icon-flag-empty ${separable ? "" : "placeholder"}"></span>
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
-      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="province" data-name="${escapeHtml(p.fullName || p.name || "")}"></span>` : ""}
+      ${
+        canOfferPin()
+          ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="province" data-name="${escapeHtml(p.fullName || p.name || "")}"></span>`
+          : `<span data-col="lorePin" class="placeholder"></span>`
+      }
       <span data-col="focus" data-tip="${t("Toggle province focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>
       <span data-col="lock" data-tip="${t("Lock")}" class="icon-lock${p.lock ? "" : "-open"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>

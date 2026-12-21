@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canOfferPin, defaultCrop, pinKindOf, pinNamedPlace } from "./pin-action";
+import { canOfferPin, defaultCrop, lorePinColumnHidden, pinKindOf, pinNamedPlace } from "./pin-action";
 
 vi.mock("@/services/pin-focus", () => ({ applyPinFocus: vi.fn() }));
 vi.mock("@/services/io/parent-pin", async () => {
@@ -38,6 +38,12 @@ describe("pin action", () => {
     options.map.inspect = false;
     options.map.viewOnly = true;
     expect(canOfferPin()).toBe(false);
+  });
+
+  it("hides the overview pin column unless the map can pin", () => {
+    expect(lorePinColumnHidden()).toEqual(["lorePin"]);
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    expect(lorePinColumnHidden()).toEqual([]);
   });
 
   it("posts the pin with the default crop", () => {
