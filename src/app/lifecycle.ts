@@ -22,6 +22,7 @@ import { setViewportSize } from "@/renderers/viewport/viewport";
 import { stashCallbackToken } from "@/services/assistant/azgaar-server/auth";
 import { initiateAutosave } from "@/services/autosave";
 import { declareDefaultFonts } from "@/services/fonts";
+import { applyUrlMode } from "@/services/map-mode";
 import { OptionsUpdate } from "@/services/migrations/options-update";
 import { registerServiceWorker } from "@/services/platform";
 import { checkLoadParameters } from "@/services/url-params";
@@ -94,6 +95,7 @@ export async function generate(config?: GenerationConfig): Promise<boolean> {
     await GenerationPipeline.run({ graph: precreatedGraph });
     Hatches.sync(); // drops the previous map's derived hatchings
     Options.persist();
+    applyUrlMode(); // randomize() drops session flags, so restore inspect and view-only from the URL
 
     syncOptionInputs();
     invokeActiveZooming();
