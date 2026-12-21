@@ -62,7 +62,8 @@ function containingArea(
 ): { kind: "province" | "state" | "zone"; id: number } | undefined {
   const burg = burgByName(burgName);
   if (!burg) return;
-  if (crop === "province" && burg.province) return { kind: "province", id: burg.province };
+  const province = pack.cells.province?.[burg.cell];
+  if (crop === "province" && province) return { kind: "province", id: province };
   if (crop === "state" && burg.state) return { kind: "state", id: burg.state };
   if (crop === "zone") {
     const zone = pack.zones.find(row => row.cells?.includes(burg.cell));
@@ -135,10 +136,12 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     return true;
   }
 
-  const row = namedRow(
-    pin.kind === "province" ? pack.provinces : pin.kind === "state" ? pack.states : pack.zones,
-    pin.name
-  );
+  const row =
+    pin.kind === "province"
+      ? namedRow(pack.provinces, pin.name)
+      : pin.kind === "state"
+        ? namedRow(pack.states, pin.name)
+        : namedRow(pack.zones, pin.name);
   if (!row?.i) return false;
   zoomArea(pin.kind, row.i);
   if ((crop ?? "area") === "area") fogArea(pin.kind, row.i);
