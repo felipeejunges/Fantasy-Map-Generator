@@ -4,6 +4,7 @@ import { applyInspectReadOnly } from "./inspect-ui";
 
 afterEach(() => {
   options.map.inspect = false;
+  options.map.pinFromParent = false;
   document.body.innerHTML = "";
 });
 
@@ -22,5 +23,21 @@ describe("applyInspectReadOnly", () => {
     expect(document.querySelector("input")).toHaveProperty("disabled", true);
     expect((document.querySelector(".icon-pencil") as HTMLElement).style.display).toBe("none");
     expect((document.querySelector(".icon-dot-circled") as HTMLElement).style.display).not.toBe("none");
+  });
+
+  it("keeps pin controls when inspect may pin from the parent", () => {
+    options.map.inspect = true;
+    options.map.pinFromParent = true;
+    document.body.innerHTML = `
+      <div id="burgsOverview">
+        <span class="icon-pencil"></span>
+        <span data-lore-pin="burg" data-name="Thornhallow"></span>
+      </div>`;
+
+    applyInspectReadOnly(document);
+
+    expect((document.querySelector(".icon-pencil") as HTMLElement).style.display).toBe("none");
+    expect((document.querySelector("[data-lore-pin]") as HTMLElement).style.display).not.toBe("none");
+    expect((document.querySelector("[data-lore-pin]") as HTMLElement).hidden).toBe(false);
   });
 });

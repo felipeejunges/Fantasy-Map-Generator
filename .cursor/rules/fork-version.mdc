@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Lore fork version
 
-This repo is the Lore fork of Azgaar's Fantasy Map Generator. Current Azgaar base: **1.163.0**. Current Lore version: **1.163.0.6**.
+This repo is the Lore fork of Azgaar's Fantasy Map Generator. Current Azgaar base: **1.163.0**. Current Lore version: **1.163.0.7**.
 
-We always have fork changes. After merging an Azgaar release, set `VERSION` to that base plus `.1`. Example: Azgaar `1.163.0` is **`1.163.0.1`** for us. A later `master` change or deploy bumps only the fourth number: `1.163.0.2`, `1.163.0.3`, `1.163.0.4`, `1.163.0.5`, `1.163.0.6`, …
+We always have fork changes. After merging an Azgaar release, set `VERSION` to that base plus `.1`. Example: Azgaar `1.163.0` is **`1.163.0.1`** for us. A later `master` change or deploy bumps only the fourth number: `1.163.0.2`, `1.163.0.3`, `1.163.0.4`, `1.163.0.5`, `1.163.0.6`, `1.163.0.7`, …
 
 Keep the first three numbers equal to the Azgaar base. Do not leave `VERSION` as a bare three-part Azgaar number.
 
