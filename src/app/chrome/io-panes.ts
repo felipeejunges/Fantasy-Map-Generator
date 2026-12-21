@@ -3,6 +3,8 @@ import { select } from "d3";
 import { Options } from "@/model/options/options-model";
 import { Layers } from "@/renderers/layers";
 import { Services } from "@/services";
+import { exportCurrentViewPngDataUrl } from "@/services/io/export";
+import { listenForParentExportRequest } from "@/services/io/parent-export";
 import { listenForParentApply, onParentApply } from "@/services/io/parent-pin";
 import { listenForParentSaveRequest, parentOrigin } from "@/services/io/parent-save";
 import { applyRequest } from "@/services/pin-focus";
@@ -522,6 +524,7 @@ function initialize(): void {
     }
     return Services.Save.prepareMapData();
   });
+  listenForParentExportRequest(() => exportCurrentViewPngDataUrl());
   onParentApply(applyRequest);
   listenForParentApply();
   for (const id of ["exportMapData", "saveMapData", "loadMapData"]) {
