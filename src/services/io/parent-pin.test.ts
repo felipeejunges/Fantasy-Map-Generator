@@ -15,6 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   options.map.viewOnly = false;
   options.map.inspect = false;
+  options.map.pinFromParent = false;
   window.history.replaceState({}, "", "/");
   onParentApply(() => undefined);
 });
@@ -27,15 +28,15 @@ describe("readCatalog", () => {
         { i: 1, name: "Thornhallow" },
         { i: 2, name: "Gone", removed: true }
       ],
-      provinces: [{ i: 1, name: "Highvale" }],
-      states: [{ i: 1, name: "Northreach" }],
+      provinces: [{ i: 1, name: "Highvale", fullName: "County of Highvale" }],
+      states: [{ i: 1, name: "Northreach", fullName: "Kingdom of Northreach" }],
       zones: [{ i: 1, name: "Oldwood" }]
     });
 
     expect(readCatalog()).toEqual({
       burgs: [{ id: 1, name: "Thornhallow" }],
-      provinces: [{ id: 1, name: "Highvale" }],
-      states: [{ id: 1, name: "Northreach" }],
+      provinces: [{ id: 1, name: "County of Highvale" }],
+      states: [{ id: 1, name: "Kingdom of Northreach" }],
       zones: [{ id: 1, name: "Oldwood" }]
     });
   });
@@ -91,6 +92,20 @@ describe("publishPin", () => {
     publishPin({ kind: "burg", name: "Thornhallow" });
 
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("posts a pin from a reuse inspect map that may manage a pin", () => {
+    window.history.replaceState({}, "", "/?parentOrigin=https://app.loreandroll.com");
+    const post = vi.spyOn(window.parent, "postMessage");
+    options.map.inspect = true;
+    options.map.pinFromParent = true;
+
+    publishPin({ kind: "state", name: "Kingdom of Northreach" }, "area");
+
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      { type: PARENT_PIN_TYPE, pin: { kind: "state", name: "Kingdom of Northreach" }, crop: "area" },
+      "https://app.loreandroll.com"
+    );
   });
 });
 

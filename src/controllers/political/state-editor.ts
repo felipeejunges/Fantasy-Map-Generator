@@ -21,6 +21,7 @@ import { drawRegiment } from "@/renderers/draw-military";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import { Layers } from "@/renderers/layers";
 import { fog, unfog } from "@/renderers/overlays/fogging";
+import { pinNamedPlace } from "@/services/pin-action";
 import { speak } from "@/services/speech";
 import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
@@ -748,10 +749,13 @@ const isFocused = () => select("#deftemp").select(`#fog #focusState${stateId}`).
 
 function toggleFocus(): void {
   const id = `focusState${stateId}`;
-  if (isFocused()) unfog(id);
-  else fog(id, getStatePath().attr("d"));
+  const focusing = !isFocused();
+  if (focusing) fog(id, getStatePath().attr("d"));
+  else unfog(id);
   ensureEl("stateEditorFocus").classList.toggle("pressed", isFocused());
   if (findEl("statesOverview")) void Controllers.StatesOverview.refresh();
+  const name = getState().fullName || getState().name;
+  if (focusing && name) pinNamedPlace("state", name);
 }
 
 function toggleLock(): void {

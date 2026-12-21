@@ -531,7 +531,7 @@ function renderProvincesPage(view: TableView<Province>): void {
       ${noteIcon(t("Edit free text notes (legend)"))}
       <span data-col="independence" data-tip="${t("Declare province independence (turn non-capital province with burgs into a new state)")}" class="icon-flag-empty ${separable ? "" : "placeholder"}"></span>
       <span data-col="locate" data-tip="${t("Locate on map")}" class="icon-target"></span>
-      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="province" data-name="${escapeHtml(p.name ?? "")}"></span>` : ""}
+      ${canOfferPin() ? `<span data-col="lorePin" data-tip="${t("Pin this place")}" class="icon-map-pin pointer" data-lore-pin="province" data-name="${escapeHtml(p.fullName || p.name || "")}"></span>` : ""}
       <span data-col="focus" data-tip="${t("Toggle province focus")}" class="icon-pin ${focused ? "" : " inactive"}"></span>
       <span data-col="lock" data-tip="${t("Lock")}" class="icon-lock${p.lock ? "" : "-open"}"></span>
       <span data-col="remove" data-tip="${t("Remove")}" class="icon-trash-empty"></span>
@@ -729,11 +729,14 @@ function changePopulation(province: number): void {
 }
 
 function toggleFog(p: number, cl: DOMTokenList): void {
+  const focusing = cl.contains("inactive");
   const path = select(Layers.get("provinces").find()).select(`#province${p}`).attr("d");
   const id = `focusProvince${p}`;
-  if (cl.contains("inactive")) fog(id, path);
+  if (focusing) fog(id, path);
   else unfog(id);
   cl.toggle("inactive");
+  const name = pack.provinces[p]?.fullName || pack.provinces[p]?.name;
+  if (focusing && name) pinNamedPlace("province", name);
 }
 
 function removeProvince(p: number): void {

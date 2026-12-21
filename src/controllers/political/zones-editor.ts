@@ -424,6 +424,7 @@ function toggleFog(zone: Zone, cl: DOMTokenList): void {
   if (inactive) {
     const path = select(Layers.get("zones").find()).select(`#zone${zone.i}`).attr("d");
     fog(`focusZone${zone.i}`, path);
+    if (zone.name) pinNamedPlace("zone", zone.name);
   } else {
     unfog(`focusZone${zone.i}`);
   }

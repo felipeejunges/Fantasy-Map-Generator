@@ -29,7 +29,7 @@ function stubPack(): void {
   vi.stubGlobal("pack", {
     burgs: [{ i: 0 }, { i: 1, name: "Thornhallow", x: 10, y: 20, province: 1, state: 1, cell: 3 }],
     provinces: [{ i: 0 }, { i: 1, name: "Highvale", pole: [30, 40], center: 3 }],
-    states: [{ i: 0 }, { i: 1, name: "Northreach", pole: [50, 60], center: 3 }],
+    states: [{ i: 0 }, { i: 1, name: "Northreach", fullName: "Kingdom of Northreach", pole: [50, 60], center: 3 }],
     zones: [{ i: 1, name: "Oldwood", cells: [3] }],
     cells: {
       i: [0, 1, 2, 3],
@@ -53,18 +53,20 @@ describe("applyPinFocus", () => {
     expect(fog).not.toHaveBeenCalled();
   });
 
-  it("fits a burg crop to the containing state without fog", () => {
+  it("fits a burg crop to the containing state and fogs the other states", () => {
     stubPack();
+    document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "state")).toBe(true);
     expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
-    expect(fog).not.toHaveBeenCalled();
+    expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
   });
 
-  it("fits a burg crop to the containing province without fog", () => {
+  it("fits a burg crop to the containing province and fogs the other provinces", () => {
     stubPack();
+    document.body.innerHTML = `<svg><path id="province1" d="M1 1"></path></svg>`;
     expect(applyPinFocus({ kind: "burg", name: "Thornhallow" }, "province")).toBe(true);
     expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 4, 1600);
-    expect(fog).not.toHaveBeenCalled();
+    expect(fog).toHaveBeenCalledWith("focusProvince1", "M1 1");
   });
 
   it("fits a state pin and fogs the area", () => {
@@ -73,6 +75,14 @@ describe("applyPinFocus", () => {
     expect(applyPinFocus({ kind: "state", name: "Northreach" }, "area", 8)).toBe(true);
     expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
     expect(fog).toHaveBeenCalled();
+  });
+
+  it("finds a state by its full name", () => {
+    stubPack();
+    document.body.innerHTML = `<svg><path id="state1" d="M0 0"></path></svg>`;
+    expect(applyPinFocus({ kind: "state", name: "Kingdom of Northreach" }, "area")).toBe(true);
+    expect(zoomTo).toHaveBeenCalledWith(6.5, 11.5, 2, 1600);
+    expect(fog).toHaveBeenCalledWith("focusState1", "M0 0");
   });
 
   it("unfogs when an area pin crop is everything", () => {

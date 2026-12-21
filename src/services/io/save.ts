@@ -101,7 +101,7 @@ function prepareMapData(viewOnly = false): string {
     mapHistory.at(-1)?.created ?? Date.now() // the map id: when the map on screen was created
   ].join("|");
 
-  const { inspect: _inspect, ...mapSettings } = options.map;
+  const { inspect: _inspect, pinFromParent: _pinFromParent, ...mapSettings } = options.map;
   const settings = JSON.stringify(viewOnly ? { ...mapSettings, viewOnly } : mapSettings); // inspect stays out of the file
   const measurers = JSON.stringify(pack.measurers ?? []);
   const journeys = JSON.stringify(pack.journeys ?? []);

@@ -10,13 +10,13 @@ import { getBounds, getIsolines, getVertexPath } from "@/utils/path-utils";
 const DEFAULT_ZOOM = 8;
 const AREA_MAX_SCALE = { province: 4, state: 2, zone: 3 } as const;
 
-function namedRow<T extends { i: number; name?: string; removed?: boolean }>(
+function namedRow<T extends { i: number; name?: string; fullName?: string; removed?: boolean }>(
   rows: T[] | undefined,
   token: string
 ): T | undefined {
   if (!rows) return;
   if (/^\d+$/.test(token)) return rows[+token];
-  return rows.find(row => row && !row.removed && row.name === token);
+  return rows.find(row => row && !row.removed && (row.name === token || row.fullName === token));
 }
 
 function burgByName(name: string) {
@@ -131,8 +131,10 @@ export function applyPinFocus(pin: MapPin | null | undefined, crop?: string, zoo
     const burg = burgByName(pin.name);
     if (!burg) return false;
     const area = crop && crop !== "everything" ? containingArea(pin.name, crop) : undefined;
-    if (area) zoomArea(area.kind, area.id);
-    else zoomTo(burg.x, burg.y, zoom, 1600);
+    if (area) {
+      zoomArea(area.kind, area.id);
+      fogArea(area.kind, area.id);
+    } else zoomTo(burg.x, burg.y, zoom, 1600);
     return true;
   }
 

@@ -1,6 +1,6 @@
 // Live pin lists and pin/crop messages between the embedded fork and the Lore page.
 
-import { canPinFromMap, isInspect, isViewOnly } from "@/services/map-mode";
+import { canPinFromMap, isViewOnly } from "@/services/map-mode";
 import { parentOrigin } from "./parent-save";
 
 export const PARENT_CATALOG_TYPE = "lore-n-roll:azgaar-catalog";
@@ -28,11 +28,13 @@ type ApplyHandler = (request: ApplyRequest) => void;
 let applyHandler: ApplyHandler | undefined;
 let listening = false;
 
-function namedPlaces(rows: Array<{ i?: number; name?: string; removed?: boolean }> | undefined): CatalogPlace[] {
+function namedPlaces(
+  rows: Array<{ i?: number; name?: string; fullName?: string; removed?: boolean }> | undefined
+): CatalogPlace[] {
   if (!Array.isArray(rows)) return [];
   return rows.flatMap(row => {
     if (!row || row.removed) return [];
-    const name = String(row.name ?? "").trim();
+    const name = String(row.fullName || row.name || "").trim();
     if (!name || row.i == null) return [];
     return [{ id: row.i, name }];
   });
@@ -65,7 +67,7 @@ export function publishCatalog(): void {
 
 /** A pin action on an editable embedded map. Inspect and view-only stay quiet. */
 export function publishPin(pin: MapPin, crop?: string): void {
-  if (!canPinFromMap() || isInspect() || isViewOnly()) return;
+  if (!canPinFromMap() || isViewOnly()) return;
   post({ type: PARENT_PIN_TYPE, pin, crop });
 }
 
