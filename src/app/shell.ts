@@ -20,6 +20,7 @@ import { ensureEl, findEl } from "@/utils/node-utils";
 export function initShell(): void {
   Layers.init(); // create the svg layer groups the renderers draw into
   translateShell();
+  if (parentOrigin()) document.body.classList.add("embedded");
 
   window.addEventListener("resize", onResize);
   window.addEventListener("vite:preloadError", onChunkLoadError);
@@ -79,7 +80,25 @@ function onResize(): void {
   });
   fitMapToScreen();
   // an embedded map stays fitted to its frame, including when that frame shrinks
-  if (parentOrigin()) resetZoom(0);
+  if (parentOrigin()) {
+    resetZoom(0);
+    Dialog.fitToViewport();
+    fitEmbeddedOptionsPanel();
+  }
+}
+
+/** Keep a dragged embedded menu inside the iframe after the frame changes size */
+function fitEmbeddedOptionsPanel(): void {
+  const panel = findEl("optionsContainer");
+  if (!panel) return;
+  const left = parseFloat(panel.style.left);
+  const top = parseFloat(panel.style.top);
+  if (!Number.isFinite(left) && !Number.isFinite(top)) return;
+
+  const box = panel.getBoundingClientRect();
+  const nextLeft = Math.min(Math.max(Number.isFinite(left) ? left : 0, 0), Math.max(window.innerWidth - box.width, 0));
+  const nextTop = Math.min(Math.max(Number.isFinite(top) ? top : 0, 0), Math.max(window.innerHeight - box.height, 0));
+  Object.assign(panel.style, { left: `${nextLeft}px`, top: `${nextTop}px`, right: "auto", bottom: "auto" });
 }
 
 /** The assistant's call button: always in the markup, shown only when the preference says so */

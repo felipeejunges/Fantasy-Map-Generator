@@ -113,6 +113,17 @@
   overflow: auto;
 }
 
+body.embedded .dialog-window {
+  box-sizing: border-box;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 8px);
+  overflow: hidden;
+}
+
+body.embedded .dialog-window > .dialog-content {
+  overflow: auto;
+}
+
 .dialog-window.dialog-minimized > .dialog-content,
 .dialog-window.dialog-minimized > .dialog-buttonpane {
   display: none;

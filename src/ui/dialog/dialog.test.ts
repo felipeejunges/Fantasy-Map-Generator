@@ -367,6 +367,26 @@ describe("Dialog messages", () => {
     expect(document.activeElement).toBe(document.querySelector("#prompt input"));
   });
 
+  it("caps an embedded dialog to the frame and keeps the content scrollable", () => {
+    document.body.classList.add("embedded");
+    Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: 240 });
+    Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: 180 });
+    addContent("test", "<div style='height:400px'>Tall list</div>");
+    Dialog.open("test", { title: "Burgs Overview", width: 400 });
+
+    const element = windowOf("test");
+    const content = element.querySelector<HTMLElement>(".dialog-content")!;
+    expect(element.style.width).toBe("232px");
+    expect(element.style.maxWidth).toBe("232px");
+    expect(element.style.maxHeight).toBe("172px");
+    expect(content.style.maxHeight).not.toBe("none");
+    expect(Number.parseFloat(content.style.maxHeight)).toBeLessThanOrEqual(172);
+
+    document.body.classList.remove("embedded");
+    Reflect.deleteProperty(document.documentElement, "clientWidth");
+    Reflect.deleteProperty(document.documentElement, "clientHeight");
+  });
+
   it("fills and restores the viewport in fullscreen", () => {
     addContent("test");
     Dialog.open("test", { width: 300, position: { my: "left top", at: "left+40 top+30", of: window } });

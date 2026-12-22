@@ -624,6 +624,7 @@ function syncViewOnly(): void {
   document.body.classList.toggle("view-only", viewOnly);
   document.body.classList.toggle("inspect", inspect);
   document.body.classList.toggle("inspect-pin", inspect && !!options.map.pinFromParent);
+  document.body.classList.toggle("embedded", Boolean(parentOrigin()));
   if (viewOnly) findEl("layersTab")?.click();
   if (inspect) {
     void import("@/services/inspect-ui").then(({ watchInspectDialogs }) => watchInspectDialogs());
