@@ -472,6 +472,41 @@ addStyle(
   body.inspect #toolsContent .separator:has(+ #addFeature) {
     display: none !important;
   }
+
+  body.embedded #collapsible {
+    margin: 4px;
+  }
+
+  body.embedded #options {
+    box-sizing: border-box;
+    margin: 4px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 8px);
+    overflow: auto;
+  }
+
+  body.embedded #mapLayers,
+  body.embedded #toolsContent > .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media only screen and (max-width: 280px) {
+    body.embedded #mapLayers,
+    body.embedded #toolsContent > .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media only screen and (max-width: 200px) {
+    body.embedded #mapLayers,
+    body.embedded #toolsContent > .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  body.embedded #options .drag-trigger {
+    display: none;
+  }
 `
 );
 

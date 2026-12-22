@@ -168,6 +168,15 @@ class DialogManager {
     for (const dialogId of id ? [id] : [...this.#dialogs.keys()]) this.#get(dialogId)?.options.onRefresh?.();
   }
 
+  /** Re-size and re-place open windows after the embedded frame changes size */
+  fitToViewport(): void {
+    for (const instance of this.#dialogs.values()) {
+      if (instance.window.hidden || instance.windowed) continue;
+      this.#size(instance);
+      this.#place(instance);
+    }
+  }
+
   isOpen(id: string): boolean {
     return Boolean(this.#get(id));
   }
@@ -491,18 +500,28 @@ class DialogManager {
   /** The content takes what `height` leaves after the titlebar and button pane */
   #size({ window: element, content, options }: Instance): void {
     const { width, height = "auto", minWidth = 150, minHeight, maxHeight } = options;
+    const embedded = embeddedViewport();
+    const viewportMaxWidth = embedded ? Math.max(120, embedded.width - 8) : Infinity;
+    const viewportMaxHeight = embedded ? Math.max(80, embedded.height - 8) : Infinity;
     Object.assign(content.style, { width: "auto", minHeight: "0", maxHeight: "none", height: "0" });
-    const finalWidth = typeof width === "number" && minWidth > width ? minWidth : width;
+    const requestedWidth = typeof width === "number" && minWidth > width ? minWidth : width;
+    const finalWidth = typeof requestedWidth === "number" ? Math.min(requestedWidth, viewportMaxWidth) : requestedWidth;
     element.style.height = "auto";
+    element.style.boxSizing = embedded ? "border-box" : "";
+    element.style.maxWidth = embedded ? `${viewportMaxWidth}px` : "";
+    element.style.maxHeight = embedded ? `${viewportMaxHeight}px` : "";
     element.style.width = typeof finalWidth === "number" ? `${finalWidth}px` : (finalWidth ?? "");
 
     const nonContentHeight = element.getBoundingClientRect().height;
+    const fittedMaxHeight = maxHeight === undefined ? viewportMaxHeight : Math.min(maxHeight, viewportMaxHeight);
     if (height === "auto") {
       content.style.minHeight = minHeight === undefined ? "" : `${Math.max(0, minHeight - nonContentHeight)}px`;
-      content.style.maxHeight = maxHeight === undefined ? "none" : `${Math.max(0, maxHeight - nonContentHeight)}px`;
+      content.style.maxHeight =
+        fittedMaxHeight === Infinity ? "none" : `${Math.max(0, fittedMaxHeight - nonContentHeight)}px`;
       content.style.height = "auto";
     } else {
-      content.style.height = `${Math.max(0, height - nonContentHeight)}px`;
+      const fittedHeight = Math.min(height, viewportMaxHeight);
+      content.style.height = `${Math.max(0, fittedHeight - nonContentHeight)}px`;
     }
   }
 
@@ -643,6 +662,10 @@ function clampToViewport({ left, top }: Point, element: HTMLElement): Point {
 function viewportBox() {
   const { clientWidth, clientHeight } = document.documentElement;
   return { left: 0, top: 0, width: clientWidth || window.innerWidth, height: clientHeight || window.innerHeight };
+}
+
+function embeddedViewport() {
+  return document.body.classList.contains("embedded") ? viewportBox() : null;
 }
 
 function targetBox(of: DialogPosition["of"]) {
