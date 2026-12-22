@@ -10,6 +10,7 @@ import { ARROW_TIP_KEY } from "@/services/versioning";
 import { Dialog } from "@/ui/dialog/dialog";
 
 import { fitMapToScreen } from "@/ui/map/canvas";
+import { resetZoom } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
 import { isElectron, isLocalhost } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
@@ -77,6 +78,8 @@ function onResize(): void {
     if (Pins.rolls("mapHeight") && window.innerHeight > 0) config.generation.graph.height = window.innerHeight;
   });
   fitMapToScreen();
+  // an embedded map stays fitted to its frame, including when that frame shrinks
+  if (parentOrigin()) resetZoom(0);
 }
 
 /** The assistant's call button: always in the markup, shown only when the preference says so */
