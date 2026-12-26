@@ -6,9 +6,9 @@ import { log } from "@/utils/logger";
  * Our .map file format is considered the public API.
  *
  * This Lore fork keeps the Azgaar base and adds a fourth number:
- *   1.163.0.1   Azgaar 1.163.0 plus our fork changes
- *   1.163.0.2   next Lore change or deploy on that base
- * We always have fork changes, so a new Azgaar base such as 1.163.0 is 1.163.0.1 for us.
+ *   1.163.2.1   Azgaar 1.163.2 plus our fork changes
+ *   1.163.2.2   next Lore change or deploy on that base
+ * We always have fork changes, so a new Azgaar base such as 1.163.2 is 1.163.2.1 for us.
  * Increment only the fourth number on a later master change or a deploy.
  * Map load still compares the first three numbers, so a fork revision does not rewrite old maps.
  *
@@ -33,7 +33,7 @@ import { isElectron } from "@/utils/environment";
 import { sentences, t } from "@/utils/i18n";
 import { findEl } from "@/utils/node-utils";
 
-export const VERSION = "1.163.0.11";
+export const VERSION = "1.163.2.1";
 export const PREVIOUS_VERSION = localStorage.getItem("version");
 
 export function parseMapVersion(version: string): string {
@@ -54,7 +54,7 @@ export function parseMapVersion(version: string): string {
   return `${majorN}.${minorN}.${patchN}`;
 }
 
-/** Three-part Azgaar base. Fork revisions such as 1.163.0.1 share the 1.163.0 map format. */
+/** Three-part Azgaar base. Fork revisions such as 1.163.2.1 share the 1.163.2 map format. */
 export function mapFormatVersion(version: string): string {
   return parseMapVersion(version);
 }
